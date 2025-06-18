@@ -13,7 +13,10 @@ import dashboardRouter from './routes/dashboard.js'
 dotenv.config()
 
 const app = express()
-app.use(cors())
+app.use(cors({
+    origin: "https://student-frontend-six.vercel.app/",
+    credentials: true
+}))
 app.use(express.json())
 app.use(express.static('public/uploads'))
 app.use('/api/auth', authRouter)

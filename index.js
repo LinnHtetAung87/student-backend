@@ -18,7 +18,7 @@ app.use(cors({
     credentials: true
 }))
 app.use(express.json())
-app.use(express.static('public/uploads'))
+app.use('/uploads', express.static('public/uploads'));
 app.use('/api/auth', authRouter)
 app.use('/api/department', departmentRouter)
 app.use('/api/student', studentRouter)

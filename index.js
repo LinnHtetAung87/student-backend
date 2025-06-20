@@ -14,7 +14,10 @@ import 'dotenv/config'; // or require('dotenv').config(); if using CommonJS
 dotenv.config()
 
 const app = express()
-app.use(cors())
+app.use(cors({
+    origin: "https://student-frontend-three.vercel.app/",
+    credentials: true
+}))
 app.use(express.json())
 app.use(express.static('public/uploads'))
 app.use('/api/auth', authRouter)

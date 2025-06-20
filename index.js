@@ -9,14 +9,12 @@ import salaryRouter from './routes/salary.js'
 import settingRouter from './routes/setting.js'
 import leaveRouter from './routes/leave.js'
 import dashboardRouter from './routes/dashboard.js'
+import 'dotenv/config'; // or require('dotenv').config(); if using CommonJS
 
 dotenv.config()
 
 const app = express()
-app.use(cors({
-    origin: "https://student-frontend-three.vercel.app",
-    credentials: true
-}))
+app.use(cors())
 app.use(express.json())
 app.use(express.static('public/uploads'))
 app.use('/api/auth', authRouter)

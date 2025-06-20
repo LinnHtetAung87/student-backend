@@ -2,19 +2,23 @@ import multer from "multer";
 import Student from "../models/Student.js";
 import User from "../models/User.js";
 import bcrypt from 'bcrypt'
-import path from "path";
 import Department from "../models/Department.js";
+import { v2 as cloudinary } from 'cloudinary';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
 
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, "public/uploads")
+const storage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: {
+        folder: 'student_profiles', // Optional: Folder in Cloudinary to store your images
+        public_id: (req, file) => Date.now() + '-' + file.originalname.split('.')[0], // Optional: Custom public ID
     },
-    filename: (req, file, cb) => {
-        cb(null, Date.now() + path.extname(file.originalname))
-    }
-       
-})
+});
 
 const upload = multer({ storage: storage })
 const addStudent = async (req, res) => {
@@ -27,7 +31,7 @@ const addStudent = async (req, res) => {
         const hashPassword = await bcrypt.hash(password, 10)
 
         const newUser = new User({
-            name, email, password: hashPassword, role, profileImage: req.file ? req.file.filename : "", 
+            name, email, password: hashPassword, role, profileImage: req.file ? req.file.path : "", 
         })
         const savedUser = await newUser.save()
 

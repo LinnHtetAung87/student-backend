@@ -1,6 +1,6 @@
 import express from 'express'
 import cors from 'cors'
-import dotenv from 'dotenv'
+//import dotenv from 'dotenv'
 import connectToDatabase from './db/db.js'
 import authRouter from './routes/auth.js'
 import departmentRouter from './routes/department.js'
@@ -11,11 +11,11 @@ import leaveRouter from './routes/leave.js'
 import dashboardRouter from './routes/dashboard.js'
 import 'dotenv/config'; // or require('dotenv').config(); if using CommonJS
 
-dotenv.config()
+//dotenv.config()
 
 const app = express()
 app.use(cors({
-    origin: "https://student-frontend-three.vercel.app/",
+    origin: ["https://student-frontend-three.vercel.app", "https://student-frontend-three.vercel.app/"],
     credentials: true
 }))
 app.use(express.json())
@@ -34,6 +34,6 @@ app.use('/api/dashboard', dashboardRouter)
 connectToDatabase()
 
 // Start Server
-app.listen(process.env.PORT, () => {
-    console.log(`🚀 Server is running on http://localhost:${process.env.PORT}`)
+app.listen(process.env.PORT || 5000, () => {
+    console.log(`🚀 Server is running on port ${process.env.PORT || 5000}`)
 })

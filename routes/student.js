@@ -4,9 +4,7 @@ import { addStudent, upload, getStudents, getStudent, updateStudent, fetchStuden
 
 const router = express.Router()
 router.post('/add', authMiddleware, upload.single('image'), addStudent)
-app.get('/', (req, res) => {
-    res.send('🎉 Student Backend API is running');
-  });  
+router.get('/', authMiddleware, getStudents)
 router.get('/:id', authMiddleware, getStudent)
 router.put('/:id', authMiddleware, updateStudent)
 router.get('/department/:id', authMiddleware, fetchStudentsByDepId)

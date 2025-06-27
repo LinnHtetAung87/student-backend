@@ -25,7 +25,6 @@ const verifyUser = async (req, res, next) => {
         // console.log("JWT_KEY:", process.env.JWT_KEY); 
 
         const decoded = jwt.verify(token, process.env.JWT_KEY);
-        console.log("JWT_KEY:", process.env.JWT_KEY);
         console.log("Decoded Token:", decoded); // << NEW LOG
 
         if (!decoded || !decoded._id) {

@@ -15,7 +15,7 @@ import 'dotenv/config'; // or require('dotenv').config(); if using CommonJS
 
 const app = express()
 app.use(cors({
-    origin: ["https://student-frontend-three.vercel.app", "https://student-frontend-three.vercel.app/"],
+    origin: ["https://student-frontend-three.vercel.app", "https://student-frontend-three.vercel.app/", "http://localhost:3000"],
     credentials: true
 }))
 app.use(express.json())

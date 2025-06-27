@@ -9,13 +9,13 @@ import salaryRouter from './routes/salary.js'
 import settingRouter from './routes/setting.js'
 import leaveRouter from './routes/leave.js'
 import dashboardRouter from './routes/dashboard.js'
-import 'dotenv/config'; // or require('dotenv').config(); if using CommonJS
+import 'dotenv/config';
 
 //dotenv.config()
 
 const app = express()
 app.use(cors({
-    origin: ["https://student-frontend-three.vercel.app", "https://student-frontend-three.vercel.app/", "http://localhost:3000"],
+    origin: ["https://student-frontend-three.vercel.app", "https://student-frontend-three.vercel.app/", "http://localhost:5000"],
     credentials: true
 }))
 app.use(express.json())
@@ -28,7 +28,10 @@ app.use('/api/leave', leaveRouter)
 app.use('/api/setting', settingRouter)
 app.use('/api/dashboard', dashboardRouter)
 
-
+app.get('/', (req, res) => {
+    res.status(200).send('🎉 Student Backend API is running!');
+  });
+  
 
 // Connect to MongoDB
 connectToDatabase()

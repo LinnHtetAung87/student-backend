@@ -3,6 +3,7 @@ import Student from "../models/Student.js";
 import User from "../models/User.js";
 import bcrypt from 'bcrypt'
 import Department from "../models/Department.js";
+import path from 'path';
 import { v2 as cloudinary } from 'cloudinary';
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
 
@@ -20,7 +21,18 @@ const storage = new CloudinaryStorage({
     },
 });
 
+// Local Disk Storage
+const localStorage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, 'public/uploads');
+    },
+    filename: function (req, file, cb) {
+        cb(null, Date.now() + '-' + file.originalname);
+    }
+});
+
 const upload = multer({ storage: storage })
+
 const addStudent = async (req, res) => {
     try {
         const { name, email, studentId, dob, gender, maritalStatus, designation, department, salary, password, role } = req.body;
@@ -31,7 +43,8 @@ const addStudent = async (req, res) => {
         const hashPassword = await bcrypt.hash(password, 10)
 
         const newUser = new User({
-            name, email, password: hashPassword, role, profileImage: req.file ? req.file.path : "", 
+            name, email, password: hashPassword, role, profileImage: req.file ? (req.file.path || req.file.filename) : ""
+ 
         })
         const savedUser = await newUser.save()
 

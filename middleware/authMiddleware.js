@@ -9,6 +9,7 @@ const verifyUser = async (req, res, next) => {
         if (!authHeader) {
             console.log("Error: Authorization header missing"); // << NEW LOG
             return res.status(401).json({ success: false, error: "Authorization header missing" });
+        
         }
 
         const token = authHeader.split(' ')[1];
@@ -19,10 +20,6 @@ const verifyUser = async (req, res, next) => {
             return res.status(401).json({ success: false, error: "Token not provided" });
         }
 
-        // JWT_KEY ကို Vercel environment variables ထဲမှာ သေချာထည့်ထားပါ။
-        // process.env.JWT_KEY ကို log ထုတ်တာကတော့ sensitive ဖြစ်တဲ့အတွက် public logs မှာ မထုတ်သင့်ပါ။
-        // local မှာ စမ်းသပ်တဲ့အခါ ထုတ်ကြည့်လို့ရပါတယ်။
-        // console.log("JWT_KEY:", process.env.JWT_KEY); 
 
         const decoded = jwt.verify(token, process.env.JWT_KEY);
         console.log("Decoded Token:", decoded); // << NEW LOG

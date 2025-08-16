@@ -10,6 +10,7 @@ const connectToDatabase = async () => {
     } catch (error) {
         console.error("❌ MongoDB connection failed:", error)
         process.exit(1) // stop the app if DB can't connect
+    
     }
 }
 

@@ -23,6 +23,7 @@ const addSalary = async (req, res) => {
     } catch (error) {
         console.error("❌ Error saving salary:", error);
         return res.status(500).json({ success: false, error: "No Salary save server error" });
+    
     }
 }
 

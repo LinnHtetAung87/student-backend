@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js'
 import bcrypt from 'bcrypt'
+import { requestPasswordReset, resetPasswordWithToken } from '../utils/passwordReset.js';
+import { sendPasswordResetEmail } from '../utils/mailer.js';
 
 const login = async (req, res) => {
     try {
@@ -44,3 +46,36 @@ const verifyUser = async (req, res) => {
 }
 
 export { login, verifyUser };
+const forgotPassword = async (req, res) => {
+    try {
+        const result = await requestPasswordReset({
+            email: req.body?.email,
+            findUser: (email) => User.findOne({ email }),
+            sendResetEmail: sendPasswordResetEmail,
+            frontendUrl: process.env.FRONTEND_URL || 'https://student-frontend-three.vercel.app',
+        });
+        return res.status(200).json(result);
+    } catch (error) {
+        console.error('Forgot password error:', error);
+        // Generic response even on failure, to avoid account enumeration.
+        return res.status(200).json({ success: true, message: 'If an account with that email exists, a password reset link has been sent.' });
+    }
+};
+
+const resetPassword = async (req, res) => {
+    try {
+        const { token, newPassword } = req.body || {};
+        const result = await resetPasswordWithToken({
+            token,
+            newPassword,
+            findUserByTokenHash: (hash) => User.findOne({ resetPasswordTokenHash: hash }),
+            hashPassword: (password) => bcrypt.hash(password, 10),
+        });
+        return res.status(result.success ? 200 : 400).json(result);
+    } catch (error) {
+        console.error('Reset password error:', error);
+        return res.status(500).json({ success: false, error: 'Server error. Please try again.' });
+    }
+};
+
+export { forgotPassword, resetPassword };

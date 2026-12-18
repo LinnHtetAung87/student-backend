@@ -5,7 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/passwordReset.test.js",
+    "test": "node --test tests/*.test.js",
     "start": "nodemon --env-file=.env index.js"
   },
   "keywords": [],

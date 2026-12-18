@@ -1,11 +1,12 @@
-import express from 'express'
-import authMiddleware from '../middleware/authMiddleware.js'
-import { changePassword } from '../controllers/settingController.js'
+import express from 'express';
+import authMiddleware from '../middleware/authMiddleware.js';
+import { rateLimit } from '../middleware/rateLimit.js';
+import { changePassword } from '../controllers/settingController.js';
 
-const router = express.Router()
+export const createSettingRouter = () => {
+    const router = express.Router();
+    router.put('/change-password', authMiddleware, rateLimit({ max: 10 }), changePassword);
+    return router;
+};
 
-
-router.put('/change-password', authMiddleware, changePassword)
-
-
-export default router
+export default createSettingRouter();

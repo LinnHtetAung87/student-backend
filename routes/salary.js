@@ -1,11 +1,13 @@
-import express from 'express'
-import authMiddleware from '../middleware/authMiddleware.js'
-import { addSalary, getSalary } from '../controllers/salaryController.js'
+import express from 'express';
+import authMiddleware from '../middleware/authMiddleware.js';
+import requireAdmin from '../middleware/requireAdmin.js';
+import { addSalary, getSalary } from '../controllers/salaryController.js';
 
-const router = express.Router()
+export const createSalaryRouter = () => {
+    const router = express.Router();
+    router.post('/add', authMiddleware, requireAdmin, addSalary);
+    router.get('/:id/:role', authMiddleware, getSalary);
+    return router;
+};
 
-
-router.post('/add', authMiddleware, addSalary)
-router.get('/:id/:role', authMiddleware, getSalary)
-
-export default router
+export default createSalaryRouter();

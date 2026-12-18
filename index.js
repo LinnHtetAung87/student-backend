@@ -1,45 +1,15 @@
-import express from 'express'
-import cors from 'cors'
-//import dotenv from 'dotenv'
-import connectToDatabase from './db/db.js'
-import authRouter from './routes/auth.js'
-import departmentRouter from './routes/department.js'
-import studentRouter from './routes/student.js'
-import salaryRouter from './routes/salary.js'
-import settingRouter from './routes/setting.js'
-import leaveRouter from './routes/leave.js'
-import dashboardRouter from './routes/dashboard.js'
 import 'dotenv/config';
+import { createApp } from './app.js';
+import connectToDatabase from './db/db.js';
 
-//dotenv.config()
+const app = createApp();
 
-const app = express()
-
-//app.use(cors())
-
-app.use(cors({
-    origin: ["https://student-frontend-three.vercel.app"],
-    credentials: true
-}))
-
-app.use(express.json())
-app.use(express.static('public/uploads'))
-app.use('/api/auth', authRouter)
-app.use('/api/department', departmentRouter)
-app.use('/api/student', studentRouter)
-app.use('/api/salary', salaryRouter)
-app.use('/api/leave', leaveRouter)
-app.use('/api/setting', settingRouter)
-app.use('/api/dashboard', dashboardRouter)
-
-app.get('/', (req, res) => {
-    res.status(200).send('🎉 Student Backend API is running!');
-  });
-  
 // Connect to MongoDB
-connectToDatabase()
+connectToDatabase();
 
-// Start Server
+// Start Server (Vercel's @vercel/node also accepts the exported app)
 app.listen(process.env.PORT || 5000, () => {
-    console.log(`🚀 Server is running on port ${process.env.PORT || 5000}`)
-})
+    console.log(`🚀 Server is running on port ${process.env.PORT || 5000}`);
+});
+
+export default app;

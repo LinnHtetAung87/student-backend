@@ -3,9 +3,9 @@ import { Schema } from "mongoose";
 
 const salarySchema = new Schema({
     studentId: { type: Schema.Types.ObjectId, ref: 'Student', required: true },
-    basicSalary: { type: Number, required: true },
-    allowances: { type: Number },
-    deductions: { type: Number },
+    basicSalary: { type: Number, required: true, min: 0 },
+    allowances: { type: Number, default: 0, min: 0 },
+    deductions: { type: Number, default: 0, min: 0 },
     netSalary: { type: Number },
     payDate: { type: Date, required: true },
     createdAt: {type: Date, default: Date.now},

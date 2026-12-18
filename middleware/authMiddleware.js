@@ -4,51 +4,42 @@ import User from '../models/User.js';
 const verifyUser = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
-        console.log("Authorization Header:", authHeader); // << NEW LOG
-
-        if (!authHeader) {
-            console.log("Error: Authorization header missing"); // << NEW LOG
-            return res.status(401).json({ success: false, error: "Authorization header missing" });
-        
+        if (!authHeader || typeof authHeader !== 'string') {
+            return res.status(401).json({ success: false, error: 'Authorization header missing' });
         }
 
-        const token = authHeader.split(' ')[1];
-        console.log("Extracted Token:", token); // << NEW LOG
-
-        if (!token) {
-            console.log("Error: Token not provided"); // << NEW LOG
-            return res.status(401).json({ success: false, error: "Token not provided" });
+        const [scheme, token, ...rest] = authHeader.split(' ');
+        if (scheme !== 'Bearer' || !token || rest.length > 0) {
+            return res.status(401).json({ success: false, error: 'Token not provided' });
         }
 
+        if (!process.env.JWT_KEY) {
+            console.error('JWT_KEY is not configured');
+            return res.status(500).json({ success: false, error: 'Server error' });
+        }
 
-        const decoded = jwt.verify(token, process.env.JWT_KEY);
-        console.log("Decoded Token:", decoded); // << NEW LOG
-
+        const decoded = jwt.verify(token, process.env.JWT_KEY, { algorithms: ['HS256'] });
         if (!decoded || !decoded._id) {
-            console.log("Error: Invalid token (decoded issue)"); // << NEW LOG
-            return res.status(403).json({ success: false, error: "Invalid token" });
+            return res.status(401).json({ success: false, error: 'Invalid token' });
         }
 
-        const user = await User.findById(decoded._id).select('-password');
-        console.log("Found User:", user ? user._id : "None"); // << NEW LOG
-
+        const user = await User.findById(decoded._id)
+            .select('-password -resetPasswordTokenHash -resetPasswordExpires');
         if (!user) {
-            console.log("Error: User not found"); // << NEW LOG
-            return res.status(404).json({ success: false, error: "User not found" });
+            return res.status(401).json({ success: false, error: 'User not found' });
         }
 
         req.user = user;
-        next();
+        return next();
     } catch (error) {
-        console.error("Auth Middleware Error:", error); // << NEW LOG (ပိုပြီး အသေးစိတ်)
-        // Token Expired Error, Invalid Signature Error တွေကို ပိုပြီးတိတိကျကျ ပြန်ပေးနိုင်ဖို့
         if (error.name === 'TokenExpiredError') {
             return res.status(401).json({ success: false, error: 'Token expired' });
         }
-        if (error.name === 'JsonWebTokenError') {
-            return res.status(403).json({ success: false, error: 'Invalid token or signature' });
+        if (error.name === 'JsonWebTokenError' || error.name === 'NotBeforeError') {
+            return res.status(401).json({ success: false, error: 'Invalid token or signature' });
         }
-        return res.status(500).json({ success: false, error: "Server error" });
+        console.error('Auth middleware error:', error.message);
+        return res.status(500).json({ success: false, error: 'Server error' });
     }
 };
 

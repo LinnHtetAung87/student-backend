@@ -1,6 +1,7 @@
 import Department from "../models/Department.js"; // Added .js
 import Leave from "../models/Leave.js";         // Added .js
 import Student from "../models/Student.js"       // Added .js
+import { handleError } from "../utils/http.js"
 
 const getSummary = async (req, res) => {
     try {
@@ -32,7 +33,7 @@ const getSummary = async (req, res) => {
             leaveSummary
         })
     } catch (error) {
-        return res.status(500).json({success: false, error: "dashboard summary error"})
+        return handleError(res, error, "dashboard summary error")
     }
 }
 export { getSummary }

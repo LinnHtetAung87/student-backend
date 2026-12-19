@@ -2,9 +2,9 @@ import 'dotenv/config';
 import { createApp } from './app.js';
 import connectToDatabase from './db/db.js';
 
-const app = createApp();
+const app = createApp({ ensureDb: connectToDatabase });
 
-// Connect to MongoDB
+// Warm up the MongoDB connection (requests also await/retry it).
 connectToDatabase();
 
 // Start Server (Vercel's @vercel/node also accepts the exported app)

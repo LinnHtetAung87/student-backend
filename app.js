@@ -23,7 +23,7 @@ const allowedOrigins = () => {
  * Builds the Express app without connecting to MongoDB or listening,
  * so tests can mount it against a mocked model layer.
  */
-export const createApp = () => {
+export const createApp = ({ ensureDb } = {}) => {
     const app = express();
     app.disable('x-powered-by');
     // Behind Vercel's proxy: makes req.ip the real client IP (rate limits).
@@ -57,6 +57,20 @@ export const createApp = () => {
     app.get('/api/health', (req, res) => {
         res.status(200).json({ success: true, status: 'ok' });
     });
+
+    if (ensureDb) {
+        // Await (and if needed retry) the MongoDB connection before any
+        // API route touches a model, instead of letting queries buffer
+        // for 10s and fail on a warm instance whose first connect failed.
+        app.use('/api', async (req, res, next) => {
+            if (req.path === '/health') return next();
+            const connection = await ensureDb();
+            if (!connection) {
+                return res.status(503).json({ success: false, error: 'Database unavailable, please retry' });
+            }
+            return next();
+        });
+    }
 
     app.use('/api/auth', createAuthRouter());
     app.use('/api/department', createDepartmentRouter());

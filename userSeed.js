@@ -22,9 +22,10 @@ const userRegister = async () => {
             }
             process.exit(0);
         }
-        const password = process.env.SEED_ADMIN_PASSWORD || 'admin';
-        if (!process.env.SEED_ADMIN_PASSWORD) {
-            console.warn('⚠️ SEED_ADMIN_PASSWORD not set; using the weak default password. Change it immediately after first login.');
+        const password = process.env.SEED_ADMIN_PASSWORD;
+        if (!password) {
+            console.error('SEED_ADMIN_PASSWORD is required to seed the admin account; refusing to use a default password.');
+            process.exit(1);
         }
         const hashPassword = await bcrypt.hash(password, 10);
         const newUser = new User({
